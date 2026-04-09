@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>南信大王者交流论坛</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+        .header {
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid #ffd700;
+        }
+        .nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffd700;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .nav-links { display: flex; gap: 1rem; align-items: center; }
+        .nav-links a {
+            color: #e0e0e0;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .nav-links a:hover { background: rgba(255,215,0,0.2); color: #ffd700; }
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(255,215,0,0.4); }
+        .btn-secondary { background: rgba(255,255,255,0.1); color: #e0e0e0; border: 1px solid rgba(255,255,255,0.2); }
+        .btn-danger { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; }
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .card-title { font-size: 1.25rem; color: #ffd700; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .input-group { margin-bottom: 1rem; }
+        .input-group label { display: block; margin-bottom: 0.5rem; color: #e0e0e0; }
+        .input-group input, .input-group textarea, .input-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.05);
+            color: #e0e0e0;
+            font-size: 1rem;
+        }
+        .input-group input:focus, .input-group textarea:focus, .input-group select:focus {
+            outline: none;
+            border-color: #ffd700;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: #1a1a2e;
+            padding: 2rem;
+            border-radius: 16px;
+            max-width: 400px;
+            width: 90%;
+            border: 1px solid #ffd700;
+        }
+        .modal h2 { color: #ffd700; margin-bottom: 1.5rem; text-align: center; }
+        .user-info { display: flex; align-items: center; gap: 1rem; }
+        .user-badge {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            color: #1a1a2e;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .admin-badge {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .post-item {
+            padding: 1.5rem;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border-left: 3px solid #ffd700;
+        }
+        .post-item h3 { color: #ffd700; margin-bottom: 0.5rem; }
+        .post-item p { color: #ccc; line-height: 1.6; margin-bottom: 0.8rem; }
+        .post-meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: #888; align-items: center; }
+        .post-meta a { color: #ffd700; text-decoration: none; }
+        .game-stats { display: flex; gap: 1rem; margin-bottom: 0.8rem; font-size: 0.9rem; }
+        .stat-win { color: #2ecc71; }
+        .stat-lose { color: #e74c3c; }
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+        .ranking-num {
+            width: 2rem;
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-right: 0.8rem;
+            font-weight: bold;
+        }
+        .rank-1 { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #1a1a2e; }
+        .rank-2 { background: linear-gradient(135deg, #c0c0c0, #a0a0a0); color: #1a1a2e; }
+        .rank-3 { background: linear-gradient(135deg, #cd7f32, #b87333); color: white; }
+        .friend-item, .user-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            gap: 1rem;
+        }
+        .avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+        .tabs { display: flex; gap: 1rem; margin-bottom: 1rem; }
+        .tab {
+            padding: 0.8rem 1.5rem;
+            background: rgba(255,255,255,0.05);
+            border: none;
+            border-radius: 8px;
+            color: #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .tab.active { background: #ffd700; color: #1a1a2e; font-weight: bold; }
+        .tab:hover:not(.active) { background: rgba(255,215,0,0.2); }
+        .recommendation-box {
+            background: rgba(46, 204, 113, 0.1);
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        .recommendation-box h4 { color: #2ecc71; margin-bottom: 0.5rem; }
+        .message-box {
+            background: rgba(52, 152, 219, 0.1);
+            border-left: 4px solid #3498db;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .stat-card .num { font-size: 2rem; font-weight: bold; color: #ffd700; }
+        .stat-card .label { color: #888; font-size: 0.9rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        th { color: #ffd700; }
+        @media (max-width: 768px) {
+            .nav { flex-direction: column; gap: 1rem; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <a href="#" class="logo" onclick="showPage('home')">
+                <span style="font-size: 1.5rem;">👑</span>
+                南信大王者交流论坛
+            </a>
+            <div class="nav-links" id="navLinks">
+                <a onclick="showPage('home')">首页</a>
+                <a onclick="showPage('login')" id="loginLink">登录</a>
+                <a onclick="showPage('register')" id="registerLink" class="btn btn-primary">注册</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container" id="mainContent">
+        <!-- 内容将由JS动态生成 -->
+    </main>
+
+    <!-- 登录模态框 -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <h2>🎮 登录</h2>
+            <div class="input-group">
+                <label>用户名</label>
+                <input type="text" id="loginUsername" placeholder="请输入用户名">
+            </div>
+            <div class="input-group">
+                <label>密码</label>
+                <input type="password" id="loginPassword" placeholder="请输入密码">
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="handleLogin()">登录</button>
+            <p style="text-align: center; margin-top: 1rem; color: #888;">
+                还没有账号? <a href="#" onclick="showPage('register'); closeModal('loginModal')" style="color: #ffd700;">立即注册</a>
+            </p>
+            <p style="text-align: center; margin-top: 1rem; color: #666; font-size: 0.85rem;">
+                默认管理员: admin / admin123
+            </p>
+        </div>
+    </div>
+
+    <!-- 注册模态框 -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <h2>🎮 注册</h2>
+            <div class="input-group">
+                <label>用户名</label>
+                <input type="text" id="regUsername" placeholder="请输入用户名（2-20字符）">
+            </div>
+            <div class="input-group">
+                <label>密码</label>
+                <input type="password" id="regPassword" placeholder="请输入密码（至少6字符）">
+            </div>
+            <div class="input-group">
+                <label>确认密码</label>
+                <input type="password" id="regConfirm" placeholder="请再次输入密码">
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="handleRegister()">注册</button>
+            <p style="text-align: center; margin-top: 1rem; color: #888;">
+                已有账号? <a href="#" onclick="showPage('login'); closeModal('registerModal')" style="color: #ffd700;">立即登录</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // 数据存储
+        let currentUser = null;
+        let users = JSON.parse(localStorage.getItem('forum_users')) || [];
+        let posts = JSON.parse(localStorage.getStorage('forum_posts')) || [];
+        let friends = JSON.parse(localStorage.getItem('forum_friends')) || {};
+        let messages = JSON.parse(localStorage.getItem('forum_messages')) || {};
+
+        // 初始化管理员账号
+        function initAdmin() {
+            if (!users.find(u => u.username === 'admin')) {
+                users.push({
+                    id: Date.now(),
+                    username: 'admin',
+                    password: 'admin123',
+                    role: 'admin',
+                    winCount: 15,
+                    loseCount: 5,
+                    rating: 1800,
+                    createdAt: new Date().toISOString()
+                });
+                saveData();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('forum_users', JSON.stringify(users));
+            localStorage.setItem('forum_posts', JSON.stringify(posts));
+            localStorage.setItem('forum_friends', JSON.stringify(friends));
+            localStorage.setItem('forum_messages', JSON.stringify(messages));
+        }
+
+        // 页面导航
+        function showPage(page) {
+            updateNav();
+            const main = document.getElementById('mainContent');
+
+            switch(page) {
+                case 'home':
+                    renderHomePage();
+                    break;
+                case 'user':
+                    if (!currentUser) { showPage('login'); return; }
+                    renderUserPage();
+                    break;
+                case 'admin':
+                    if (!currentUser || currentUser.role !== 'admin') { alert('无权限访问'); showPage('home'); return; }
+                    renderAdminPage();
+                    break;
+                case 'login':
+                    document.getElementById('loginModal').classList.add('active');
+                    break;
+                case 'register':
+                    document.getElementById('registerModal').classList.add('active');
+                    break;
+                default:
+                    renderHomePage();
+            }
+        }
+
+        // 更新导航栏
+        function updateNav() {
+            const navLinks = document.getElementById('navLinks');
+            if (currentUser) {
+                navLinks.innerHTML = `
+                    <a onclick="showPage('home')">首页</a>
+                    <a onclick="showPage('user')">我的主页</a>
+                    ${currentUser.role === 'admin' ? '<a onclick="showPage(\'admin\')" class="admin-badge">管理员</a>' : ''}
+                    <div class="user-info">
+                        <span>${currentUser.username}</span>
+                        <span class="user-badge">💎 ${currentUser.rating}</span>
+                    </div>
+                    <a onclick="handleLogout()" class="btn btn-secondary">退出</a>
+                `;
+            } else {
+                navLinks.innerHTML = `
+                    <a onclick="showPage('home')">首页</a>
+                    <a onclick="showPage('login')">登录</a>
+                    <a onclick="showPage('register')" class="btn btn-primary">注册</a>
+                `;
+            }
+        }
+
+        // 渲染首页
+        function renderHomePage() {
+            const main = document.getElementById('mainContent');
+            const topPlayers = [...users].filter(u => u.role !== 'admin').sort((a, b) => b.rating - a.rating).slice(0, 10);
+
+            main.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 300px; gap: 2rem;">
+                    <div>
+                        ${currentUser ? `
+                        <div class="card">
+                            <h2 class="card-title">⚔️ 发布战绩</h2>
+                            <div class="input-group">
+                                <label>标题</label>
+                                <input type="text" id="postTitle" placeholder="分享你的精彩瞬间...">
+                            </div>
+                            <div class="input-group">
+                                <label>内容</label>
+                                <textarea id="postContent" rows="4" placeholder="说点什么吧..."></textarea>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1rem;">
+                                <div class="input-group">
+                                    <label>战绩</label>
+                                    <select id="gameResult">
+                                        <option value="none">不记录</option>
+                                        <option value="胜利">🎉 胜利</option>
+                                        <option value="失败">😢 失败</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>击杀</label>
+                                    <input type="number" id="kills" value="0" min="0">
+                                </div>
+                                <div class="input-group">
+                                    <label>死亡</label>
+                                    <input type="number" id="deaths" value="0" min="0">
+                                </div>
+                                <div class="input-group">
+                                    <label>助攻</label>
+                                    <input type="number" id="assists" value="0" min="0">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="createPost()">发布</button>
+                        </div>
+                        ` : `
+                        <div class="card" style="text-align: center; padding: 2rem;">
+                            <h2 style="color: #ffd700; margin-bottom: 1rem;">🎮 欢迎来到南信大王者交流论坛</h2>
+                            <p style="color: #888; margin-bottom: 1.5rem;">登录后可以发布战绩、添加好友，与同学们一起交流！</p>
+                            <div style="display: flex; gap: 1rem; justify-content: center;">
+                                <button onclick="showPage('login')" class="btn btn-primary">登录</button>
+                                <button onclick="showPage('register')" class="btn btn-secondary">注册</button>
+                            </div>
+                        </div>
+                        `}
+
+                        <div class="card">
+                            <h2 class="card-title">📜 社区动态</h2>
+                            <div id="postsContainer">
+                                ${posts.length === 0 ? `
+                                <div style="text-align: center; padding: 3rem; color: #888;">
+                                    <p style="font-size: 3rem;">🎮</p>
+                                    <p>还没有帖子，快来发布第一条吧！</p>
+                                </div>
+                                ` : posts.map(post => {
+                                    const author = users.find(u => u.id === post.userId);
+                                    return `
+                                    <div class="post-item">
+                                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                                            <h3>${post.title}</h3>
+                                            ${post.gameResult !== 'none' ? `<span class="${post.gameResult === '胜利' ? 'stat-win' : 'stat-lose'}">${post.gameResult === '胜利' ? '🎉' : '😢'} ${post.gameResult}</span>` : ''}
+                                        </div>
+                                        <p>${post.content}</p>
+                                        ${post.gameResult !== 'none' ? `
+                                        <div class="game-stats">
+                                            <span class="stat-win">⚔️ ${post.kills} 击杀</span>
+                                            <span class="stat-lose">💀 ${post.deaths} 死亡</span>
+                                            <span style="color: #3498db;">🤝 ${post.assists} 助攻</span>
+                                        </div>
+                                        ` : ''}
+                                        <div class="post-meta">
+                                            <a href="#" onclick="viewUser(${post.userId})">
+                                                👤 ${author ? author.username : '未知用户'}
+                                                <span class="user-badge">💎 ${author ? author.rating : 0}</span>
+                                            </a>
+                                            <span>${new Date(post.createdAt).toLocaleString()}</span>
+                                        </div>
+                                    </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="card">
+                            <h2 class="card-title">🏆 荣耀排行榜</h2>
+                            ${topPlayers.map((player, i) => `
+                            <div class="ranking-item">
+                                <span class="ranking-num ${i < 3 ? 'rank-' + (i+1) : ''}">${i+1}</span>
+                                <div style="flex: 1;">
+                                    <a href="#" onclick="viewUser(${player.id})" style="color: #e0e0e0; text-decoration: none;">
+                                        ${player.username}
+                                    </a>
+                                    <div style="font-size: 0.8rem; color: #888;">
+                                        ${player.winCount}胜 ${player.loseCount}负
+                                    </div>
+                                </div>
+                                <span class="user-badge">💎 ${player.rating}</span>
+                            </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="card">
+                            <h2 class="card-title">📋 论坛规则</h2>
+                            <ul style="list-style: none; color: #ccc; line-height: 2;">
+                                <li>🎮 禁止发布违规内容</li>
+                                <li>🤝 好友申请自动通过</li>
+                                <li>📊 战绩差自动推荐大神</li>
+                                <li>⚔️ 积极分享游戏心得</li>
+                                <li>🎉 尊重每一位玩家</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 渲染用户页面
+        function renderUserPage() {
+            const main = document.getElementById('mainContent');
+            const userPosts = posts.filter(p => p.userId === currentUser.id);
+            const userFriends = friends[currentUser.id] || [];
+            const userMessages = messages[currentUser.id] || [];
+
+            // 检查是否需要推荐
+            const totalGames = currentUser.winCount + currentUser.loseCount;
+            const winRate = totalGames > 0 ? currentUser.winCount / totalGames : 0.5;
+            const needRecommendation = winRate < 0.5;
+            let recommendedPlayers = [];
+
+            if (needRecommendation) {
+                recommendedPlayers = users.filter(u =>
+                    u.id !== currentUser.id &&
+                    u.role !== 'admin' &&
+                    !(friends[currentUser.id] || []).includes(u.id)
+                ).sort((a, b) => b.rating - a.rating).slice(0, 5);
+
+                // 添加推荐消息
+                if (recommendedPlayers.length > 0 && !userMessages.find(m => m.text.includes('系统推荐'))) {
+                    const playerNames = recommendedPlayers.map(p => p.username).join(', ');
+                    userMessages.unshift({
+                        id: Date.now(),
+                        text: `📢 系统推荐：你近期战绩不佳，以下是大神玩家可以带你上分：${playerNames}`,
+                        createdAt: new Date().toISOString()
+                    });
+                    messages[currentUser.id] = userMessages;
+                    saveData();
+                }
+            }
+
+            main.innerHTML = `
+                <div class="card" style="background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,140,0,0.05)); border: 1px solid rgba(255,215,0,0.3);">
+                    <div style="display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;">
+                        <div class="avatar" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                            ${currentUser.username[0].toUpperCase()}
+                        </div>
+                        <div style="flex: 1;">
+                            <h1 style="color: #ffd700; font-size: 1.8rem; margin-bottom: 0.5rem;">
+                                ${currentUser.username}
+                                ${currentUser.role === 'admin' ? '<span class="admin-badge">管理员</span>' : ''}
+                            </h1>
+                            <div style="display: flex; gap: 1.5rem; color: #ccc; flex-wrap: wrap;">
+                                <span>💎 段位积分: ${currentUser.rating}</span>
+                                <span class="stat-win">⚔️ ${currentUser.winCount} 胜</span>
+                                <span class="stat-lose">💀 ${currentUser.loseCount} 负</span>
+                                <span>胜率: ${totalGames > 0 ? (winRate * 100).toFixed(1) : '--'}%</span>
+                            </div>
+                            <p style="color: #888; font-size: 0.85rem; margin-top: 0.5rem;">
+                                注册时间: ${new Date(currentUser.createdAt).toLocaleString()}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                ${needRecommendation && recommendedPlayers.length > 0 ? `
+                <div class="recommendation-box">
+                    <h4>🎯 系统推荐 - 大神带你上分</h4>
+                    <p style="color: #888; margin-bottom: 1rem;">检测到您近期战绩不佳，系统自动为您推荐以下大神玩家：</p>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+                        ${recommendedPlayers.map(player => `
+                        <div style="background: rgba(46, 204, 113, 0.1); padding: 1rem; border-radius: 12px; text-align: center;">
+                            <div class="avatar" style="margin: 0 auto 0.8rem;">${player.username[0].toUpperCase()}</div>
+                            <a href="#" onclick="viewUser(${player.id})" style="color: #ffd700; text-decoration: none;">${player.username}</a>
+                            <div style="color: #888; font-size: 0.85rem;">💎 ${player.rating} | ${player.winCount}胜</div>
+                            <button class="btn btn-primary btn-sm" onclick="addFriend(${player.id})" style="margin-top: 0.5rem;">添加好友</button>
+                        </div>
+                        `).join('')}
+                    </div>
+                </div>
+                ` : ''}
+
+                ${userMessages.length > 0 ? `
+                <div class="card">
+                    <h2 class="card-title">📬 系统消息</h2>
+                    ${userMessages.map(msg => `
+                    <div class="message-box">
+                        <p>${msg.text}</p>
+                        <span style="color: #888; font-size: 0.8rem;">${new Date(msg.createdAt).toLocaleString()}</span>
+                    </div>
+                    `).join('')}
+                </div>
+                ` : ''}
+
+                <div class="card">
+                    <h2 class="card-title">👥 好友列表 (${userFriends.length})</h2>
+                    ${userFriends.length === 0 ? `
+                    <p style="text-align: center; color: #888; padding: 2rem;">还没有好友，快去添加一些吧！</p>
+                    ` : `
+                    <div style="display: grid; gap: 0.5rem;">
+                        ${userFriends.map(friendId => {
+                            const friend = users.find(u => u.id === friendId);
+                            if (!friend) return '';
+                            return `
+                            <div class="friend-item">
+                                <div class="avatar">${friend.username[0].toUpperCase()}</div>
+                                <div>
+                                    <div style="color: #e0e0e0;">${friend.username}</div>
+                                    <div style="color: #888; font-size: 0.85rem;">
+                                        💎 ${friend.rating} | <span class="stat-win">${friend.winCount}胜</span> | <span class="stat-lose">${friend.loseCount}负</span>
+                                    </div>
+                                </div>
+                            </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    `}
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">📜 发布记录 (${userPosts.length})</h2>
+                    ${userPosts.length === 0 ? `
+                    <p style="text-align: center; color: #888; padding: 2rem;">还没有发布过帖子</p>
+                    ` : userPosts.map(post => `
+                    <div class="post-item">
+                        <div style="display: flex; justify-content: space-between;">
+                            <h3>${post.title}</h3>
+                            ${post.gameResult !== 'none' ? `<span class="${post.gameResult === '胜利' ? 'stat-win' : 'stat-lose'}">${post.gameResult === '胜利' ? '🎉' : '😢'} ${post.gameResult}</span>` : ''}
+                        </div>
+                        <p>${post.content}</p>
+                        ${post.gameResult !== 'none' ? `
+                        <div class="game-stats">
+                            <span class="stat-win">⚔️ ${post.kills} 击杀</span>
+                            <span class="stat-lose">💀 ${post.deaths} 死亡</span>
+                            <span style="color: #3498db;">🤝 ${post.assists} 助攻</span>
+                        </div>
+                        ` : ''}
+                        <span style="color: #888; font-size: 0.8rem;">${new Date(post.createdAt).toLocaleString()}</span>
+                    </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // 渲染管理员页面
+        function renderAdminPage() {
+            const main = document.getElementById('mainContent');
+
+            main.innerHTML = `
+                <div class="card" style="background: linear-gradient(135deg, rgba(231, 76, 60, 0.1), rgba(192, 57, 43, 0.05)); border: 1px solid rgba(231, 76, 60, 0.3);">
+                    <h1 style="color: #e74c3c; font-size: 1.8rem; margin-bottom: 1rem;">🔧 管理员后台</h1>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <span>👤 当前管理员: <strong style="color: #ffd700;">${currentUser.username}</strong></span>
+                        <span>📊 用户总数: <strong style="color: #ffd700;">${users.length}</strong></span>
+                        <span>📜 帖子总数: <strong style="color: #ffd700;">${posts.length}</strong></span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">👥 用户管理</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>用户名</th>
+                                <th>角色</th>
+                                <th>战绩</th>
+                                <th>段位</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${users.map(user => `
+                            <tr>
+                                <td>${user.id}</td>
+                                <td><a href="#" onclick="viewUser(${user.id})" style="color: #ffd700;">${user.username}</a></td>
+                                <td>${user.role === 'admin' ? '<span class="admin-badge">管理员</span>' : '<span style="color: #888;">用户</span>'}</td>
+                                <td><span class="stat-win">${user.winCount}胜</span> <span class="stat-lose">${user.loseCount}负</span></td>
+                                <td><span class="user-badge">💎 ${user.rating}</span></td>
+                                <td>
+                                    ${user.id !== currentUser.id ? `
+                                    <button class="btn btn-danger btn-sm" onclick="deleteUser(${user.id})">删除</button>
+                                    ` : '<span style="color: #888;">当前</span>'}
+                                </td>
+                            </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">📜 帖子管理</h2>
+                    ${posts.length === 0 ? `
+                    <p style="text-align: center; color: #888; padding: 2rem;">暂无帖子</p>
+                    ` : posts.map(post => {
+                        const author = users.find(u => u.id === post.userId);
+                        return `
+                        <div class="post-item">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <div>
+                                    <h3>${post.title}</h3>
+                                    <div style="font-size: 0.85rem; color: #888;">
+                                        👤 ${author ? author.username : '未知'} | ${new Date(post.createdAt).toLocaleString()}
+                                    </div>
+                                </div>
+                                <button class="btn btn-danger btn-sm" onclick="deletePost(${post.id})">删除</button>
+                            </div>
+                            <p>${post.content}</p>
+                        </div>
+                        `;
+                    }).join('')}
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">📊 论坛统计</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="num">${users.length}</div>
+                            <div class="label">用户总数</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="num">${posts.length}</div>
+                            <div class="label">帖子总数</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="num">${users.reduce((sum, u) => sum + u.winCount, 0)}</div>
+                            <div class="label">总胜利</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="num">${users.reduce((sum, u) => sum + u.loseCount, 0)}</div>
+                            <div class="label">总失败</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 查看用户
+        function viewUser(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+
+            const main = document.getElementById('mainContent');
+            const userPosts = posts.filter(p => p.userId === userId);
+            const userFriends = friends[userId] || [];
+
+            main.innerHTML = `
+                <button class="btn btn-secondary" onclick="showPage('home')" style="margin-bottom: 1rem;">← 返回首页</button>
+
+                <div class="card" style="background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,140,0,0.05)); border: 1px solid rgba(255,215,0,0.3);">
+                    <div style="display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;">
+                        <div class="avatar" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                            ${user.username[0].toUpperCase()}
+                        </div>
+                        <div style="flex: 1;">
+                            <h1 style="color: #ffd700; font-size: 1.8rem; margin-bottom: 0.5rem;">
+                                ${user.username}
+                                ${user.role === 'admin' ? '<span class="admin-badge">管理员</span>' : ''}
+                            </h1>
+                            <div style="display: flex; gap: 1.5rem; color: #ccc;">
+                                <span>💎 ${user.rating}</span>
+                                <span class="stat-win">⚔️ ${user.winCount} 胜</span>
+                                <span class="stat-lose">💀 ${user.loseCount} 负</span>
+                            </div>
+                        </div>
+                        ${currentUser && currentUser.id !== user.id ? `
+                        <button class="btn btn-primary" onclick="addFriend(${user.id})">➕ 添加好友</button>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">👥 好友列表 (${userFriends.length})</h2>
+                    ${userFriends.length === 0 ? '<p style="color: #888; text-align: center;">暂无好友</p>' : ''}
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">📜 发布记录 (${userPosts.length})</h2>
+                    ${userPosts.length === 0 ? '<p style="color: #888; text-align: center;">暂无发布</p>' : ''}
+                </div>
+            `;
+        }
+
+        // 发布帖子
+        function createPost() {
+            const title = document.getElementById('postTitle').value.trim();
+            const content = document.getElementById('postContent').value.trim();
+            const gameResult = document.getElementById('gameResult').value;
+            const kills = parseInt(document.getElementById('kills').value) || 0;
+            const deaths = parseInt(document.getElementById('deaths').value) || 0;
+            const assists = parseInt(document.getElementById('assists').value) || 0;
+
+            if (!title || !content) {
+                alert('请填写标题和内容');
+                return;
+            }
+
+            const newPost = {
+                id: Date.now(),
+                userId: currentUser.id,
+                title,
+                content,
+                gameResult,
+                kills,
+                deaths,
+                assists,
+                createdAt: new Date().toISOString()
+            };
+
+            posts.unshift(newPost);
+
+            // 更新用户战绩
+            if (gameResult !== 'none') {
+                if (gameResult === '胜利') {
+                    currentUser.winCount++;
+                    currentUser.rating += 20;
+                } else {
+                    currentUser.loseCount++;
+                    currentUser.rating = Math.max(0, currentUser.rating - 10);
+                }
+                const idx = users.findIndex(u => u.id === currentUser.id);
+                if (idx !== -1) {
+                    users[idx] = currentUser;
+                }
+            }
+
+            saveData();
+            showPage('home');
+        }
+
+        // 添加好友（强制机制）
+        function addFriend(friendId) {
+            if (!currentUser) {
+                showPage('login');
+                return;
+            }
+
+            if (!friends[currentUser.id]) friends[currentUser.id] = [];
+            if (!friends[friendId]) friends[friendId] = [];
+
+            if (!friends[currentUser.id].includes(friendId)) {
+                friends[currentUser.id].push(friendId);
+                friends[friendId].push(currentUser.id);
+                saveData();
+                alert('已成功添加好友！');
+                if (document.getElementById('mainContent')) {
+                    renderUserPage();
+                }
+            } else {
+                alert('已经是好友了！');
+            }
+        }
+
+        // 删除用户
+        function deleteUser(userId) {
+            if (!confirm('确定要删除此用户吗？此操作不可撤销！')) return;
+
+            users = users.filter(u => u.id !== userId);
+            posts = posts.filter(p => p.userId !== userId);
+            delete friends[userId];
+            Object.keys(friends).forEach(key => {
+                friends[key] = friends[key].filter(id => id !== userId);
+            });
+            delete messages[userId];
+
+            saveData();
+            renderAdminPage();
+        }
+
+        // 删除帖子
+        function deletePost(postId) {
+            if (!confirm('确定要删除此帖子吗？')) return;
+            posts = posts.filter(p => p.id !== postId);
+            saveData();
+            renderAdminPage();
+        }
+
+        // 登录处理
+        function handleLogin() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            const user = users.find(u => u.username === username && u.password === password);
+
+            if (user) {
+                currentUser = user;
+                closeModal('loginModal');
+                showPage('home');
+                updateNav();
+                alert(`欢迎回来，${user.username}！`);
+            } else {
+                alert('用户名或密码错误');
+            }
+        }
+
+        // 注册处理
+        function handleRegister() {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirm').value;
+
+            if (username.length < 2 || username.length > 20) {
+                alert('用户名需要2-20个字符');
+                return;
+            }
+            if (password.length < 6) {
+                alert('密码至少需要6个字符');
+                return;
+            }
+            if (password !== confirm) {
+                alert('两次密码输入不一致');
+                return;
+            }
+            if (users.find(u => u.username === username)) {
+                alert('用户名已存在');
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(),
+                username,
+                password,
+                role: 'user',
+                winCount: 0,
+                loseCount: 0,
+                rating: 1000,
+                createdAt: new Date().toISOString()
+            };
+
+            users.push(newUser);
+            currentUser = newUser;
+            friends[currentUser.id] = [];
+            messages[currentUser.id] = [];
+            saveData();
+
+            closeModal('registerModal');
+            showPage('home');
+            updateNav();
+            alert(`注册成功，欢迎 ${username}！`);
+        }
+
+        // 登出处理
+        function handleLogout() {
+            currentUser = null;
+            updateNav();
+            showPage('home');
+        }
+
+        // 关闭模态框
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // 点击模态框外部关闭
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+
+        // 初始化
+        initAdmin();
+        showPage('home');
+    </script>
+
+<style>
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.inland-security-footer {
+  position: fixed;
+  z-index: 10;
+  bottom: 0;
+  right: 0;
+  width: fit-content;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tooltip-container {
+  position: relative;
+}
+
+.trigger-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background-color: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.minimax-link {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 300;
+  color: #adadad;
+  text-decoration: none;
+}
+
+.minimax-link:visited {
+  color: #adadad;
+}
+
+.minimax-link:hover {
+  color: #666666;
+}
+
+.tooltip-content {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  padding-bottom: 16px; /* 8px 内容间距 + 8px 用于鼠标移动的透明区域 */
+  font-size: 12px;
+  line-height: 17px;
+  background-color: #fafafa;
+  border-radius: 12px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  color: #171717;
+}
+
+/* 创建透明的连接区域，让鼠标可以平滑移动到 tooltip */
+.tooltip-content::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  right: 0;
+  height: 16px;
+}
+
+.tooltip-container:hover .tooltip-content {
+  display: flex;
+}
+
+.info-section {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.beian-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: #171717;
+}
+
+.beian-icon {
+  width: 14px;
+  height: 14px;
+  margin-right: 2px;
+}
+
+.underline-text {
+  color: #171717;
+  text-decoration: underline;
+}
+
+.underline-text:hover {
+  color: #000000;
+}
+
+/* 深色模式支持 */
+@media (prefers-color-scheme: dark) {
+  .trigger-content {
+    background-color: transparent;
+  }
+
+  .minimax-link,
+  .minimax-link:visited {
+    color: #666666;
+  }
+
+  .minimax-link:hover {
+    color: #adadad;
+  }
+
+  .tooltip-content {
+    background-color: #262626;
+    color: #ededed;
+  }
+
+  .beian-link,
+  .underline-text {
+    color: #ededed;
+  }
+
+  .underline-text:hover {
+    color: #ffffff;
+  }
+}
+
+</style>
+<div class="inland-security-footer">
+  <div class="tooltip-container">
+    <div class="trigger-content">
+      <a href="https://www.minimaxi.com/" target="_blank" rel="noreferrer" class="minimax-link">
+        <span>© 2026 MiniMax</span>
+      </a>
+    </div>
+    <div class="tooltip-content">
+      <section class="info-section">
+        <span>上海稀宇科技有限公司</span>
+      </section>
+
+      <section class="info-section">
+        <a class="beian-link" href="https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=31010402010179" target="_blank" rel="noreferrer">
+          <img alt="hailuo-beian-icon" src="https://cdn.hailuoai.com/hailuo-video-web/public_assets/223037d3-79fd-4db0-a456-749f38a6a14b.png" class="beian-icon">
+          <span class="underline-text">沪公网安备31010402010179号</span>
+        </a>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer" class="underline-text">
+          沪ICP备2023003282号-38
+        </a>
+      </section>
+
+      <section class="info-section">
+        <span>模型名称：MiniMax</span>
+        <span>备案号：Shanghai-MiniMax-202505230046</span>
+      </section>
+
+      <section class="info-section">
+        <a href="https://agent.minimaxi.com/doc/zh/terms-of-service.html" target="_blank" rel="noreferrer" class="underline-text">
+          用户协议
+        </a>
+        <a href="https://agent.minimaxi.com/doc/zh/privacy-policy.html" target="_blank" rel="noreferrer" class="underline-text">
+          隐私政策
+        </a>
+      </section>
+    </div>
+  </div>
+</div>
+
+
+<script>
+/**
+ * Iframe 元素高亮注入脚本
+ * 需要在目标网站中引入此脚本来支持跨域 iframe 高亮功能
+ *
+ * 使用方法：
+ * 1. 将此脚本添加到目标网站的 HTML 中
+ * 2. 或通过浏览器扩展、用户脚本等方式注入
+ */
+
+(function () {
+  "use strict";
+
+  // 检查是否在 iframe 中
+  if (window.self === window.top) {
+    return; // 不在 iframe 中，不执行
+  }
+
+  // 检查是否已经初始化过
+  if (window.__iframeHighlightInitialized) {
+    return;
+  }
+  window.__iframeHighlightInitialized = true;
+  console.log("Iframe 高亮脚本已加载");
+
+  // 创建高亮覆盖层
+  var overlay = document.createElement("div");
+  overlay.id = "iframe-highlight-overlay";
+  overlay.style.cssText = "\n    position: fixed;\n    top: 0;\n    left: 0;\n    width: 100vw;\n    height: 100vh;\n    pointer-events: none;\n    z-index: 999999;\n    overflow: hidden;\n  ";
+
+  // 创建悬停高亮框（虚线边框）
+  var highlightBox = document.createElement("div");
+  highlightBox.id = "iframe-highlight-box";
+  highlightBox.style.cssText = "\n    position: absolute;\n    border: 2px dashed #007AFF;\n    background: rgba(0, 122, 255, 0.08);\n    pointer-events: none;\n    display: none;\n    transition: all 0.1s ease;\n    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);\n    border-radius: 2px;\n  ";
+
+  // 创建选中节点的常驻高亮框（实线边框）
+  var selectedBox = document.createElement("div");
+  selectedBox.id = "iframe-selected-box";
+  selectedBox.style.cssText = "\n    position: absolute;\n    border: 2px solid #007AFF;\n    pointer-events: none;\n    display: none;\n    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 8px rgba(255, 107, 53, 0.4);\n    border-radius: 2px;\n    z-index: 1000000;\n  ";
+
+  // 创建悬停标签显示
+  var tagLabel = document.createElement("div");
+  tagLabel.id = "iframe-tag-label";
+  tagLabel.style.cssText = "\n    position: absolute;\n    background: #007AFF;\n    color: white;\n    padding: 2px 6px;\n    font-size: 11px;\n    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;\n    border-radius: 2px;\n    pointer-events: none;\n    display: none;\n    white-space: nowrap;\n    z-index: 1000001;\n    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);\n    font-weight: 500;\n  ";
+
+  // 创建选中节点标签
+  var selectedLabel = document.createElement("div");
+  selectedLabel.id = "iframe-selected-label";
+  selectedLabel.style.cssText = "\n    position: absolute;\n    background: #007AFF;\n    color: white;\n    padding: 3px 8px;\n    font-size: 11px;\n    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;\n    border-radius: 3px;\n    pointer-events: none;\n    display: none;\n    white-space: nowrap;\n    z-index: 1000002;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);\n    font-weight: 600;\n  ";
+  overlay.appendChild(highlightBox);
+  overlay.appendChild(selectedBox);
+  overlay.appendChild(tagLabel);
+  overlay.appendChild(selectedLabel);
+  document.body.appendChild(overlay);
+
+  // 存储当前选中的元素
+  var selectedElement = null;
+  var highlightEnabled = false;
+
+  // 更新选中元素的高亮显示
+  function updateSelectedHighlight(element) {
+    console.log("updateSelectedHighlight called with:", element);
+    if (!element) {
+      selectedBox.style.display = "none";
+      selectedLabel.style.display = "none";
+      selectedElement = null;
+      console.log("Cleared selected highlight");
+      return;
+    }
+    selectedElement = element;
+    var rect = element.getBoundingClientRect();
+    console.log("Selected element rect:", rect);
+
+    // 更新选中高亮框位置
+    selectedBox.style.display = "block";
+    selectedBox.style.left = "".concat(rect.left - 2, "px");
+    selectedBox.style.top = "".concat(rect.top - 2, "px");
+    selectedBox.style.width = "".concat(rect.width + 4, "px");
+    selectedBox.style.height = "".concat(rect.height + 4, "px");
+
+    // 更新选中标签位置和内容
+    selectedLabel.style.display = "block";
+    selectedLabel.textContent = "\u2713 <".concat(element.tagName.toLowerCase(), ">");
+
+    // 计算标签位置，确保不超出视窗
+    var labelTop = rect.top - 28;
+    var labelLeft = rect.left;
+
+    // 如果标签会超出顶部，显示在元素下方
+    if (labelTop < 5) {
+      labelTop = rect.bottom + 5;
+    }
+
+    // 如果标签会超出右侧，向左调整
+    var labelWidth = selectedLabel.offsetWidth || 100; // 预估宽度
+    if (labelLeft + labelWidth > window.innerWidth - 10) {
+      labelLeft = window.innerWidth - labelWidth - 10;
+    }
+    selectedLabel.style.left = "".concat(Math.max(5, labelLeft), "px");
+    selectedLabel.style.top = "".concat(labelTop, "px");
+    console.log("Selected highlight positioned at:", {
+      left: selectedBox.style.left,
+      top: selectedBox.style.top,
+      width: selectedBox.style.width,
+      height: selectedBox.style.height
+    });
+  }
+  function getElementSelector(element) {
+    if (!(element instanceof Element)) throw new Error('Argument must be a DOM element');
+    var segments = [];
+    var current = element;
+    while (current !== document.documentElement) {
+      var selector = '';
+      // 优先检查唯一ID
+      if (current.id && document.querySelectorAll("#".concat(current.id)).length === 1) {
+        segments.unshift("#".concat(current.id));
+        break; // ID唯一，无需继续向上
+      }
+
+      // 生成类名选择器（取第一个有效类名）
+      var classes = Array.from(current.classList).filter(function (c) {
+        return !c.startsWith('js-');
+      });
+      var className = classes.length > 0 ? ".".concat(classes[0]) : '';
+
+      // 生成位置索引（nth-child）
+      var tag = current.tagName.toLowerCase();
+      if (!className) {
+        var siblings = Array.from(current.parentNode.children);
+        var index = siblings.findIndex(function (el) {
+          return el === current;
+        }) + 1;
+        selector = "".concat(tag, ":nth-child(").concat(index, ")");
+      } else {
+        selector = className;
+      }
+      segments.unshift(selector);
+      current = current.parentElement;
+    }
+
+    // 处理根元素
+    if (current === document.documentElement) {
+      segments.unshift('html');
+    }
+    return segments.join(' > ');
+  }
+
+  // 获取元素文本内容
+  function getElementText(element) {
+    var _element$textContent;
+    if (element.tagName === "INPUT") {
+      return element.value || element.placeholder || "";
+    }
+    if (element.tagName === "TEXTAREA") {
+      return element.value || element.placeholder || "";
+    }
+    var text = ((_element$textContent = element.textContent) === null || _element$textContent === void 0 ? void 0 : _element$textContent.trim()) || "";
+    return text.length > 50 ? text.substring(0, 50) + "..." : text;
+  }
+
+  // 获取元素属性信息
+  function getElementAttributes(element) {
+    var attrs = {};
+    for (var i = 0; i < element.attributes.length; i++) {
+      var attr = element.attributes[i];
+      attrs[attr.name] = attr.value;
+    }
+    return attrs;
+  }
+
+  // 鼠标悬停事件处理
+  function handleMouseOver(e) {
+    if (!highlightEnabled) return;
+    var target = e.target;
+    if (!target || target === overlay || target === highlightBox || target === tagLabel || target === selectedBox || target === selectedLabel) {
+      return;
+    }
+
+    // 避免高亮 html 和 body 元素
+    if (target === document.documentElement || target === document.body) {
+      return;
+    }
+
+    // 如果是已选中的元素，不显示悬停高亮
+    if (target === selectedElement) {
+      highlightBox.style.display = "none";
+      tagLabel.style.display = "none";
+      return;
+    }
+    var rect = target.getBoundingClientRect();
+    var selector = getElementSelector(target);
+    var text = getElementText(target);
+    var attributes = getElementAttributes(target);
+
+    // 更新悬停高亮框位置
+    highlightBox.style.display = "block";
+    highlightBox.style.left = "".concat(rect.left - 2, "px");
+    highlightBox.style.top = "".concat(rect.top - 2, "px");
+    highlightBox.style.width = "".concat(rect.width + 4, "px");
+    highlightBox.style.height = "".concat(rect.height + 4, "px");
+
+    // 更新标签位置和内容
+    tagLabel.style.display = "block";
+    tagLabel.textContent = "<".concat(target.tagName.toLowerCase(), ">");
+
+    // 计算标签位置，确保不超出视窗
+    var labelTop = rect.top - 22;
+    var labelLeft = rect.left;
+
+    // 如果标签会超出顶部，显示在元素下方
+    if (labelTop < 0) {
+      labelTop = rect.bottom + 5;
+    }
+
+    // 如果标签会超出右侧，向左调整
+    if (labelLeft + tagLabel.offsetWidth > window.innerWidth) {
+      labelLeft = window.innerWidth - tagLabel.offsetWidth - 5;
+    }
+    tagLabel.style.left = "".concat(Math.max(0, labelLeft), "px");
+    tagLabel.style.top = "".concat(labelTop, "px");
+
+    // 发送消息到父窗口
+    var elementInfo = {
+      tagName: target.tagName.toLowerCase(),
+      rect: {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height,
+        x: rect.x,
+        y: rect.y
+      },
+      selector: selector,
+      text: text,
+      attributes: attributes,
+      url: window.location.href,
+      path: window.location.pathname,
+      timestamp: Date.now()
+    };
+    try {
+      window.parent.postMessage({
+        type: "iframe-element-hover",
+        data: elementInfo,
+        source: "iframe-highlight-injector"
+      }, "*");
+    } catch (error) {
+      console.warn("无法发送消息到父窗口:", error);
+    }
+  }
+
+  // 鼠标离开事件处理
+  function handleMouseOut(e) {
+    if (!highlightEnabled) return;
+    var relatedTarget = e.relatedTarget;
+
+    // 如果鼠标移动到高亮相关元素上，不隐藏高亮
+    if (relatedTarget && (relatedTarget === highlightBox || relatedTarget === tagLabel || relatedTarget === overlay || relatedTarget === selectedBox || relatedTarget === selectedLabel)) {
+      return;
+    }
+    highlightBox.style.display = "none";
+    tagLabel.style.display = "none";
+    try {
+      window.parent.postMessage({
+        type: "iframe-element-hover",
+        data: null,
+        source: "iframe-highlight-injector"
+      }, "*");
+    } catch (error) {
+      console.warn("无法发送消息到父窗口:", error);
+    }
+  }
+
+  // 点击事件处理
+  function handleClick(e) {
+    var target = e.target;
+    if (!target || target === overlay || target === highlightBox || target === tagLabel || target === selectedBox || target === selectedLabel) {
+      return;
+    }
+
+    // 避免处理 html 和 body 元素
+    if (target === document.documentElement || target === document.body) {
+      return;
+    }
+
+    // 检查是否是交互元素，这些元素需要保留默认行为
+    var isInteractiveElement = ['input', 'textarea', 'select', 'button', 'a'].includes(target.tagName.toLowerCase());
+
+    // 如果高亮功能启用，对于非交互元素阻止默认行为和事件传播
+    if (highlightEnabled) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    var rect = target.getBoundingClientRect();
+    var selector = getElementSelector(target);
+    var text = getElementText(target);
+    var attributes = getElementAttributes(target);
+    console.log("Element clicked:", {
+      tagName: target.tagName,
+      selector: selector,
+      rect: rect
+    });
+
+    // 立即更新选中高亮
+    updateSelectedHighlight(target);
+
+    // 隐藏悬停高亮，因为现在是选中状态
+    highlightBox.style.display = "none";
+    tagLabel.style.display = "none";
+    var elementInfo = {
+      tagName: target.tagName.toLowerCase(),
+      rect: {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height,
+        x: rect.x,
+        y: rect.y
+      },
+      selector: selector,
+      text: text,
+      attributes: attributes,
+      url: window.location.href,
+      path: window.location.pathname,
+      timestamp: Date.now()
+    };
+    try {
+      window.parent.postMessage({
+        type: "iframe-element-click",
+        data: elementInfo,
+        source: "iframe-highlight-injector"
+      }, "*");
+    } catch (error) {
+      console.warn("无法发送消息到父窗口:", error);
+    }
+  }
+
+  // 监听来自父窗口的消息
+  function handleParentMessage(event) {
+    console.log("Received message from parent:", event.data);
+    if (event.data.type === "iframe-highlight-toggle") {
+      var enabled = event.data.enabled;
+      console.log("Highlight toggle:", enabled);
+      if (enabled) {
+        enableHighlight();
+      } else {
+        disableHighlight();
+      }
+    } else if (event.data.type === "enable-iframe-highlight") {
+      console.log("Enable iframe highlight");
+      enableHighlight();
+    } else if (event.data.type === "disable-iframe-highlight") {
+      console.log("Disable iframe highlight");
+      disableHighlight();
+    } else if (event.data.type === "toggle-iframe-highlight") {
+      var _enabled = event.data.enabled !== undefined ? event.data.enabled : !highlightEnabled;
+      console.log("Toggle iframe highlight to:", _enabled);
+      if (_enabled) {
+        enableHighlight();
+      } else {
+        disableHighlight();
+      }
+    } else if (event.data.type === "update-selected-element") {
+      var selector = event.data.selector;
+      console.log("Update selected element with selector:", selector);
+      if (selector) {
+        try {
+          var element = document.querySelector(selector);
+          console.log("Found element by selector:", element);
+          updateSelectedHighlight(element);
+        } catch (error) {
+          console.warn("Failed to select element:", error);
+          updateSelectedHighlight(null);
+        }
+      } else {
+        updateSelectedHighlight(null);
+      }
+    } else if (event.data.type === "clear-selected-element") {
+      console.log("Clear selected element");
+      updateSelectedHighlight(null);
+    }
+  }
+
+  // 启用高亮功能
+  function enableHighlight() {
+    console.log("Enabling highlight");
+    document.addEventListener("mouseover", handleMouseOver, true);
+    document.addEventListener("mouseout", handleMouseOut, true);
+    document.addEventListener("click", handleClick, true);
+    highlightEnabled = true;
+    overlay.style.display = "block";
+  }
+
+  // 禁用高亮功能
+  function disableHighlight() {
+    console.log("Disabling highlight");
+    highlightEnabled = false;
+    // 保持事件监听器，但通过 highlightEnabled 变量控制行为
+    // 这样可以保留选中状态的显示
+    highlightBox.style.display = "none";
+    tagLabel.style.display = "none";
+    // 不隐藏 selectedBox 和 selectedLabel，保留选中状态
+  }
+
+  // 完全禁用高亮功能（移除所有监听器）
+  function fullyDisableHighlight() {
+    console.log("Fully disabling highlight");
+    highlightEnabled = false;
+    document.removeEventListener("mouseover", handleMouseOver, true);
+    document.removeEventListener("mouseout", handleMouseOut, true);
+    document.removeEventListener("click", handleClick, true);
+    overlay.style.display = "none";
+    highlightBox.style.display = "none";
+    tagLabel.style.display = "none";
+    selectedBox.style.display = "none";
+    selectedLabel.style.display = "none";
+  }
+
+  // 添加事件监听
+  enableHighlight();
+  window.addEventListener("message", handleParentMessage);
+
+  // 暴露全局函数供外部调用
+  window.__iframeHighlightControl = {
+    enable: enableHighlight,
+    disable: disableHighlight,
+    fullyDisable: fullyDisableHighlight,
+    isEnabled: function isEnabled() {
+      return highlightEnabled;
+    },
+    getSelectedElement: function getSelectedElement() {
+      return selectedElement;
+    },
+    updateSelected: updateSelectedHighlight,
+    // 通过消息发送开关控制
+    sendToggleMessage: function sendToggleMessage(enabled) {
+      window.parent.postMessage({
+        type: 'iframe-highlight-status',
+        enabled: enabled || highlightEnabled,
+        source: 'iframe-highlight-injector'
+      }, '*');
+    }
+  };
+
+  // 通知父窗口脚本已加载
+  try {
+    window.parent.postMessage({
+      type: "iframe-highlight-ready",
+      data: {
+        url: window.location.href,
+        userAgent: navigator.userAgent,
+        timestamp: Date.now()
+      },
+      source: "iframe-highlight-injector"
+    }, "*");
+  } catch (error) {
+    console.warn("无法发送就绪消息到父窗口:", error);
+  }
+
+  // 清理函数
+  window.__iframeHighlightCleanup = function () {
+    fullyDisableHighlight();
+    window.removeEventListener("message", handleParentMessage);
+    if (overlay.parentElement) {
+      overlay.parentElement.removeChild(overlay);
+    }
+    delete window.__iframeHighlightInitialized;
+    delete window.__iframeHighlightCleanup;
+  };
+})();
+
+</script>
+</body>
+</html>

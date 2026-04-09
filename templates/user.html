@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+</head>
+{% extends "base.html" %}
+
+{% block title %}{{ profile_user.username }} - 南信大王者交流论坛{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+    <!-- 用户信息卡片 -->
+    <div class="card" style="background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,140,0,0.05)); border: 1px solid rgba(255,215,0,0.3);">
+        <div style="display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;">
+            <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #ffd700, #ff8c00); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: #1a1a2e; font-weight: bold;">
+                {{ profile_user.username[0].upper() }}
+            </div>
+            <div style="flex: 1;">
+                <h1 style="color: #ffd700; font-size: 1.8rem; margin-bottom: 0.5rem;">
+                    {{ profile_user.username }}
+                    {% if profile_user.role == 'admin' %}
+                    <span style="background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.8rem; margin-left: 0.5rem;">管理员</span>
+                    {% endif %}
+                </h1>
+                <div style="display: flex; gap: 1.5rem; color: #ccc; flex-wrap: wrap;">
+                    <span style="display: flex; align-items: center; gap: 0.3rem;">
+                        <span style="font-size: 1.2rem;">💎</span> 段位积分: {{ profile_user.rating }}
+                    </span>
+                    <span style="display: flex; align-items: center; gap: 0.3rem;">
+                        <span style="color: #2ecc71;">⚔️</span> {{ profile_user.win_count }} 胜
+                    </span>
+                    <span style="display: flex; align-items: center; gap: 0.3rem;">
+                        <span style="color: #e74c3c;">💀</span> {{ profile_user.lose_count }} 负
+                    </span>
+                    <span>
+                        胜率:
+                        {% if profile_user.win_count + profile_user.lose_count > 0 %}
+                        {{ "%.1f"|format(profile_user.win_count * 100 / (profile_user.win_count + profile_user.lose_count)) }}%
+                        {% else %}
+                        --
+                        {% endif %}
+                    </span>
+                </div>
+                <p style="color: #888; font-size: 0.85rem; margin-top: 0.5rem;">
+                    注册时间: {{ profile_user.created_at }}
+                </p>
+            </div>
+            {% if current_user and current_user.id != profile_user.id %}
+            <div>
+                <button class="btn btn-primary add-friend-btn" data-friend-id="{{ profile_user.id }}">
+                    ➕ 添加好友
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 系统推荐 -->
+    {% if recommended_players %}
+    <div class="card" style="border-left: 4px solid #2ecc71;">
+        <h2 class="card-title" style="color: #2ecc71;">🎯 系统推荐 - 大神带你上分</h2>
+        <p style="color: #888; margin-bottom: 1rem;">检测到您近期战绩不佳，系统自动为您推荐以下大神玩家：</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+            {% for player in recommended_players %}
+            <div style="background: rgba(46, 204, 113, 0.1); padding: 1rem; border-radius: 12px; text-align: center;">
+                <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #ffd700, #ff8c00); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #1a1a2e; margin: 0 auto 0.8rem; font-weight: bold;">
+                    {{ player.username[0].upper() }}
+                </div>
+                <a href="{{ url_for('user_profile', user_id=player.id) }}" style="color: #ffd700; text-decoration: none; font-weight: bold;">
+                    {{ player.username }}
+                </a>
+                <div style="color: #888; font-size: 0.85rem; margin-top: 0.3rem;">
+                    💎 {{ player.rating }} | {{ player.win_count }}胜
+                </div>
+                {% if current_user and current_user.id == profile_user.id %}
+                <button class="btn btn-primary btn-sm add-friend-btn" data-friend-id="{{ player.id }}" style="margin-top: 0.5rem;">
+                    添加好友
+                </button>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 消息通知 -->
+    {% if messages %}
+    <div class="card" style="border-left: 4px solid #3498db;">
+        <h2 class="card-title" style="color: #3498db;">📬 系统消息</h2>
+        {% for message in messages %}
+        <div style="background: rgba(52, 152, 219, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 0.5rem;">
+            <p style="color: #e0e0e0;">{{ message.message }}</p>
+            <span style="color: #888; font-size: 0.8rem;">{{ message.created_at }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- 好友列表 -->
+    <div class="card">
+        <h2 class="card-title">👥 好友列表 ({{ friends|length }})</h2>
+        {% if friends %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem;">
+            {% for friend in friends %}
+            <a href="{{ url_for('user_profile', user_id=friend.id) }}" style="background: rgba(255,255,255,0.03); padding: 1rem; border-radius: 12px; text-decoration: none; display: flex; align-items: center; gap: 1rem; transition: all 0.3s ease;">
+                <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #ffd700, #ff8c00); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #1a1a2e; font-weight: bold; flex-shrink: 0;">
+                    {{ friend.username[0].upper() }}
+                </div>
+                <div>
+                    <div style="color: #e0e0e0; font-weight: 500;">{{ friend.username }}</div>
+                    <div style="color: #888; font-size: 0.85rem; display: flex; gap: 0.5rem; align-items: center;">
+                        <span>💎 {{ friend.rating }}</span>
+                        <span style="color: #2ecc71;">{{ friend.win_count }}胜</span>
+                        <span style="color: #e74c3c;">{{ friend.lose_count }}负</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 2rem;">
+            还没有好友，快去添加一些吧！
+        </p>
+        {% endif %}
+    </div>
+
+    <!-- 帖子列表 -->
+    <div class="card">
+        <h2 class="card-title">📜 发布记录 ({{ posts|length }})</h2>
+        {% if posts %}
+            {% for post in posts %}
+            <div style="padding: 1.2rem; background: rgba(255,255,255,0.03); border-radius: 12px; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                    <h3 style="color: #ffd700; font-size: 1rem;">{{ post.title }}</h3>
+                    {% if post.game_result %}
+                        {% if post.game_result == '胜利' %}
+                        <span style="background: rgba(46, 204, 113, 0.2); color: #2ecc71; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.8rem;">🎉 胜利</span>
+                        {% else %}
+                        <span style="background: rgba(231, 76, 60, 0.2); color: #e74c3c; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.8rem;">😢 失败</span>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                <p style="color: #ccc; margin-bottom: 0.8rem; line-height: 1.6;">{{ post.content }}</p>
+                {% if post.game_result %}
+                <div style="display: flex; gap: 1rem; font-size: 0.9rem;">
+                    <span style="color: #2ecc71;">⚔️ {{ post.kills }} 击杀</span>
+                    <span style="color: #e74c3c;">💀 {{ post.deaths }} 死亡</span>
+                    <span style="color: #3498db;">🤝 {{ post.assists }} 助攻</span>
+                </div>
+                {% endif %}
+                <span style="color: #888; font-size: 0.8rem; margin-top: 0.5rem; display: block;">{{ post.created_at }}</span>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="text-align: center; color: #888; padding: 2rem;">
+                还没有发布过帖子
+            </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+<style>
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.inland-security-footer {
+  position: fixed;
+  z-index: 10;
+  bottom: 0;
+  right: 0;
+  width: fit-content;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tooltip-container {
+  position: relative;
+}
+
+.trigger-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background-color: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.minimax-link {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 300;
+  color: #adadad;
+  text-decoration: none;
+}
+
+.minimax-link:visited {
+  color: #adadad;
+}
+
+.minimax-link:hover {
+  color: #666666;
+}
+
+.tooltip-content {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  padding-bottom: 16px; /* 8px 内容间距 + 8px 用于鼠标移动的透明区域 */
+  font-size: 12px;
+  line-height: 17px;
+  background-color: #fafafa;
+  border-radius: 12px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  color: #171717;
+}
+
+/* 创建透明的连接区域，让鼠标可以平滑移动到 tooltip */
+.tooltip-content::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  right: 0;
+  height: 16px;
+}
+
+.tooltip-container:hover .tooltip-content {
+  display: flex;
+}
+
+.info-section {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.beian-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: #171717;
+}
+
+.beian-icon {
+  width: 14px;
+  height: 14px;
+  margin-right: 2px;
+}
+
+.underline-text {
+  color: #171717;
+  text-decoration: underline;
+}
+
+.underline-text:hover {
+  color: #000000;
+}
+
+/* 深色模式支持 */
+@media (prefers-color-scheme: dark) {
+  .trigger-content {
+    background-color: transparent;
+  }
+
+  .minimax-link,
+  .minimax-link:visited {
+    color: #666666;
+  }
+
+  .minimax-link:hover {
+    color: #adadad;
+  }
+
+  .tooltip-content {
+    background-color: #262626;
+    color: #ededed;
+  }
+
+  .beian-link,
+  .underline-text {
+    color: #ededed;
+  }
+
+  .underline-text:hover {
+    color: #ffffff;
+  }
+}
+
+</style>
+<div class="inland-security-footer">
+  <div class="tooltip-container">
+    <div class="trigger-content">
+      <a href="https://www.minimaxi.com/" target="_blank" rel="noreferrer" class="minimax-link">
+        <span>© 2026 MiniMax</span>
+      </a>
+    </div>
+    <div class="tooltip-content">
+      <section class="info-section">
+        <span>上海稀宇科技有限公司</span>
+      </section>
+
+      <section class="info-section">
+        <a class="beian-link" href="https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=31010402010179" target="_blank" rel="noreferrer">
+          <img alt="hailuo-beian-icon" src="https://cdn.hailuoai.com/hailuo-video-web/public_assets/223037d3-79fd-4db0-a456-749f38a6a14b.png" class="beian-icon">
+          <span class="underline-text">沪公网安备31010402010179号</span>
+        </a>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer" class="underline-text">
+          沪ICP备2023003282号-38
+        </a>
+      </section>
+
+      <section class="info-section">
+        <span>模型名称：MiniMax</span>
+        <span>备案号：Shanghai-MiniMax-202505230046</span>
+      </section>
+
+      <section class="info-section">
+        <a href="https://agent.minimaxi.com/doc/zh/terms-of-service.html" target="_blank" rel="noreferrer" class="underline-text">
+          用户协议
+        </a>
+        <a href="https://agent.minimaxi.com/doc/zh/privacy-policy.html" target="_blank" rel="noreferrer" class="underline-text">
+          隐私政策
+        </a>
+      </section>
+    </div>
+  </div>
+</div>

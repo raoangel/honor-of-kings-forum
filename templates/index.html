@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+</head>
+{% extends "base.html" %}
+
+{% block title %}首页 - 南信大王者交流论坛{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr 300px; gap: 2rem;">
+    <!-- 主内容区 -->
+    <div>
+        <!-- 发帖区域 -->
+        {% if current_user %}
+        <div class="card">
+            <h2 class="card-title">⚔️ 发布战绩</h2>
+            <form action="{{ url_for('post') }}" method="POST">
+                <div class="input-group">
+                    <label for="title">标题</label>
+                    <input type="text" id="title" name="title" placeholder="分享你的精彩瞬间..." required>
+                </div>
+                <div class="input-group">
+                    <label for="content">内容</label>
+                    <textarea id="content" name="content" rows="4" placeholder="说点什么吧..." required></textarea>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1rem;">
+                    <div class="input-group">
+                        <label for="game_result">战绩</label>
+                        <select id="game_result" name="game_result">
+                            <option value="none">不记录战绩</option>
+                            <option value="胜利">🎉 胜利</option>
+                            <option value="失败">😢 失败</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="kills">击杀</label>
+                        <input type="number" id="kills" name="kills" min="0" value="0">
+                    </div>
+                    <div class="input-group">
+                        <label for="deaths">死亡</label>
+                        <input type="number" id="deaths" name="deaths" min="0" value="0">
+                    </div>
+                    <div class="input-group">
+                        <label for="assists">助攻</label>
+                        <input type="number" id="assists" name="assists" min="0" value="0">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">发布</button>
+            </form>
+        </div>
+        {% else %}
+        <div class="card" style="text-align: center; padding: 2rem;">
+            <h2 style="color: #ffd700; margin-bottom: 1rem;">🎮 欢迎来到南信大王者交流论坛</h2>
+            <p style="color: #888; margin-bottom: 1.5rem;">登录后可以发布战绩、添加好友，与同学们一起交流！</p>
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="{{ url_for('login') }}" class="btn btn-primary">登录</a>
+                <a href="{{ url_for('register') }}" class="btn btn-secondary">注册</a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 帖子列表 -->
+        <div class="card">
+            <h2 class="card-title">📜 社区动态</h2>
+            {% if posts %}
+                {% for post in posts %}
+                <div style="padding: 1.5rem; background: rgba(255,255,255,0.03); border-radius: 12px; margin-bottom: 1rem; border-left: 3px solid #ffd700;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                        <h3 style="color: #ffd700; font-size: 1.1rem;">{{ post.title }}</h3>
+                        {% if post.game_result %}
+                            {% if post.game_result == '胜利' %}
+                            <span style="background: rgba(46, 204, 113, 0.2); color: #2ecc71; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.85rem;">🎉 胜利</span>
+                            {% else %}
+                            <span style="background: rgba(231, 76, 60, 0.2); color: #e74c3c; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.85rem;">😢 失败</span>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    <p style="color: #ccc; margin-bottom: 0.8rem; line-height: 1.6;">{{ post.content }}</p>
+                    {% if post.game_result %}
+                    <div style="display: flex; gap: 1rem; margin-bottom: 0.8rem; font-size: 0.9rem;">
+                        <span style="color: #2ecc71;">⚔️ {{ post.kills }} 击杀</span>
+                        <span style="color: #e74c3c;">💀 {{ post.deaths }} 死亡</span>
+                        <span style="color: #3498db;">🤝 {{ post.assists }} 助攻</span>
+                    </div>
+                    {% endif %}
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: #888;">
+                        <a href="{{ url_for('user_profile', user_id=post.user_id) }}" style="color: #ffd700; text-decoration: none; display: flex; align-items: center; gap: 0.5rem;">
+                            <span>👤</span> {{ post.username }}
+                            <span style="background: rgba(255,215,0,0.2); color: #ffd700; padding: 0.1rem 0.4rem; border-radius: 8px; font-size: 0.75rem;">💎 {{ post.rating }}</span>
+                        </a>
+                        <span>{{ post.created_at }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; padding: 3rem; color: #888;">
+                    <p style="font-size: 3rem; margin-bottom: 1rem;">🎮</p>
+                    <p>还没有帖子，快来发布第一条吧！</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 侧边栏 -->
+    <div>
+        <!-- 排行榜 -->
+        <div class="card">
+            <h2 class="card-title">🏆 荣耀排行榜</h2>
+            {% if top_players %}
+                {% for player in top_players %}
+                <div style="display: flex; align-items: center; padding: 0.8rem; background: rgba(255,255,255,0.03); border-radius: 8px; margin-bottom: 0.5rem;">
+                    <span style="width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; border-radius: 50%; margin-right: 0.8rem; {% if loop.index == 1 %}background: linear-gradient(135deg, #ffd700, #ff8c00); color: #1a1a2e; font-weight: bold;{% elif loop.index == 2 %}background: linear-gradient(135deg, #c0c0c0, #a0a0a0); color: #1a1a2e; font-weight: bold;{% elif loop.index == 3 %}background: linear-gradient(135deg, #cd7f32, #b87333); color: white; font-weight: bold;{% else %}background: rgba(255,255,255,0.1); color: #888;{% endif %}">
+                        {{ loop.index }}
+                    </span>
+                    <div style="flex: 1;">
+                        <a href="{{ url_for('user_profile', user_id=player.id) }}" style="color: #e0e0e0; text-decoration: none; font-weight: 500;">
+                            {{ player.username }}
+                        </a>
+                        <div style="font-size: 0.8rem; color: #888; margin-top: 0.2rem;">
+                            {{ player.win_count }}胜 {{ player.lose_count }}负
+                        </div>
+                    </div>
+                    <span style="background: linear-gradient(135deg, #ffd700, #ff8c00); color: #1a1a2e; padding: 0.2rem 0.6rem; border-radius: 12px; font-weight: bold; font-size: 0.85rem;">
+                        💎 {{ player.rating }}
+                    </span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="text-align: center; color: #888;">暂无数据</p>
+            {% endif %}
+        </div>
+
+        <!-- 论坛规则 -->
+        <div class="card">
+            <h2 class="card-title">📋 论坛规则</h2>
+            <ul style="list-style: none; color: #ccc; line-height: 2;">
+                <li>🎮 禁止发布违规内容</li>
+                <li>🤝 好友申请自动通过</li>
+                <li>📊 战绩差自动推荐大神</li>
+                <li>⚔️ 积极分享游戏心得</li>
+                <li>🎉 尊重每一位玩家</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media (max-width: 968px) {
+        div[style*="grid-template-columns: 1fr 300px"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+{% endblock %}
+
+<style>
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.inland-security-footer {
+  position: fixed;
+  z-index: 10;
+  bottom: 0;
+  right: 0;
+  width: fit-content;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tooltip-container {
+  position: relative;
+}
+
+.trigger-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background-color: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.minimax-link {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 300;
+  color: #adadad;
+  text-decoration: none;
+}
+
+.minimax-link:visited {
+  color: #adadad;
+}
+
+.minimax-link:hover {
+  color: #666666;
+}
+
+.tooltip-content {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  padding-bottom: 16px; /* 8px 内容间距 + 8px 用于鼠标移动的透明区域 */
+  font-size: 12px;
+  line-height: 17px;
+  background-color: #fafafa;
+  border-radius: 12px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  color: #171717;
+}
+
+/* 创建透明的连接区域，让鼠标可以平滑移动到 tooltip */
+.tooltip-content::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  right: 0;
+  height: 16px;
+}
+
+.tooltip-container:hover .tooltip-content {
+  display: flex;
+}
+
+.info-section {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.beian-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: #171717;
+}
+
+.beian-icon {
+  width: 14px;
+  height: 14px;
+  margin-right: 2px;
+}
+
+.underline-text {
+  color: #171717;
+  text-decoration: underline;
+}
+
+.underline-text:hover {
+  color: #000000;
+}
+
+/* 深色模式支持 */
+@media (prefers-color-scheme: dark) {
+  .trigger-content {
+    background-color: transparent;
+  }
+
+  .minimax-link,
+  .minimax-link:visited {
+    color: #666666;
+  }
+
+  .minimax-link:hover {
+    color: #adadad;
+  }
+
+  .tooltip-content {
+    background-color: #262626;
+    color: #ededed;
+  }
+
+  .beian-link,
+  .underline-text {
+    color: #ededed;
+  }
+
+  .underline-text:hover {
+    color: #ffffff;
+  }
+}
+
+</style>
+<div class="inland-security-footer">
+  <div class="tooltip-container">
+    <div class="trigger-content">
+      <a href="https://www.minimaxi.com/" target="_blank" rel="noreferrer" class="minimax-link">
+        <span>© 2026 MiniMax</span>
+      </a>
+    </div>
+    <div class="tooltip-content">
+      <section class="info-section">
+        <span>上海稀宇科技有限公司</span>
+      </section>
+
+      <section class="info-section">
+        <a class="beian-link" href="https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=31010402010179" target="_blank" rel="noreferrer">
+          <img alt="hailuo-beian-icon" src="https://cdn.hailuoai.com/hailuo-video-web/public_assets/223037d3-79fd-4db0-a456-749f38a6a14b.png" class="beian-icon">
+          <span class="underline-text">沪公网安备31010402010179号</span>
+        </a>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer" class="underline-text">
+          沪ICP备2023003282号-38
+        </a>
+      </section>
+
+      <section class="info-section">
+        <span>模型名称：MiniMax</span>
+        <span>备案号：Shanghai-MiniMax-202505230046</span>
+      </section>
+
+      <section class="info-section">
+        <a href="https://agent.minimaxi.com/doc/zh/terms-of-service.html" target="_blank" rel="noreferrer" class="underline-text">
+          用户协议
+        </a>
+        <a href="https://agent.minimaxi.com/doc/zh/privacy-policy.html" target="_blank" rel="noreferrer" class="underline-text">
+          隐私政策
+        </a>
+      </section>
+    </div>
+  </div>
+</div>
