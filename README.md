@@ -75,7 +75,8 @@ honor_of_kings_forum/
 
 ## 部署
 
-项目已部署到: https://2vxr6ebzic56.space.minimaxi.com
+- **在线访问**: https://2vxr6ebzic56.space.minimaxi.com
+- **GitHub仓库**: https://github.com/raoangel/honor-of-kings-forum
 
 ## License
 
